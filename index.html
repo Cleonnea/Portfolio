@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cleonnea | Portfolio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        charcoal: '#1a1a1a',
+                        charcoalLight: '#27272a',
+                        charcoalBorder: '#3f3f46',
+                    },
+                    fontFamily: {
+                        mono: ['Courier New', 'monospace', 'ui-monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hamburger-active span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+        .hamburger-active span:nth-child(2) { opacity: 0; }
+        .hamburger-active span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); border-radius: 4px; }
+
+        .view-section { transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        /* 3D Perspective & Flip Styles */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .card-flipped { transform: rotateY(180deg); }
+
+        /* --- ANIMASI CEPAT POP-IN UNTUK HOME --- */
+        @keyframes homeFastPop {
+            0% {
+                opacity: 0;
+                transform: translateY(12px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .home-pop-fast {
+            animation: homeFastPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* --- ANIMASI KHUSUS SEKSI ABOUT --- */
+        @keyframes lanyardDrop {
+            0% {
+                opacity: 0;
+                transform: translateY(-80px) rotate(-12deg) scale(0.85);
+            }
+            60% {
+                opacity: 1;
+                transform: translateY(15px) rotate(4deg) scale(1.02);
+            }
+            80% {
+                transform: translateY(-5px) rotate(-2deg) scale(0.99);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+        }
+
+        @keyframes contentSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateX(40px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        @keyframes popTag {
+            0% {
+                opacity: 0;
+                transform: scale(0.6) translateY(10px);
+            }
+            70% {
+                transform: scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Trigger Animasi Saat Seksi About Aktif */
+        .about-active #lanyard-container {
+            animation: lanyardDrop 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .about-active .about-content-text {
+            animation: contentSlideIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+            opacity: 0;
+        }
+
+        .about-active .tech-badge {
+            animation: popTag 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body class="font-mono h-screen flex flex-col overflow-hidden bg-charcoal text-zinc-300 font-normal relative select-none" 
+      style="background-image: url('wallpaperflare.com_wallpaper.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+
+    <!-- Dark Overlay -->
+    <div class="absolute inset-0 bg-black/60 z-0 pointer-events-none backdrop-blur-[2px]"></div>
+
+    <!-- Top Navigation -->
+    <header class="absolute top-0 w-full px-6 py-5 z-50 flex justify-between items-center pointer-events-auto border-b border-white/10 bg-black/30 backdrop-blur-md">
+        <div class="flex items-center gap-3 cursor-pointer group" onclick="switchSection('home')">
+            <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+            <span class="text-sm md:text-base font-bold tracking-[0.2em] text-white group-hover:text-zinc-300 transition-colors">CLEONNEA</span>
+        </div>
+        
+        <button id="menuBtn" class="flex flex-col gap-1.5 p-2 z-50 focus:outline-none group bg-white/5 border border-white/10 rounded-lg px-3 py-2 hover:bg-white/10 transition-all duration-300">
+            <span class="block w-6 h-[2px] bg-white transition-all duration-300"></span>
+            <span class="block w-6 h-[2px] bg-white transition-all duration-300"></span>
+            <span class="block w-6 h-[2px] bg-white transition-all duration-300"></span>
+        </button>
+    </header>
+
+    <!-- Dropdown Menu -->
+    <div id="mobileMenu" class="fixed top-20 right-6 w-48 bg-zinc-900/90 border border-white/15 backdrop-blur-xl rounded-2xl shadow-2xl z-40 flex flex-col p-2 opacity-0 pointer-events-none transition-all duration-300 transform scale-95 -translate-y-2">
+        <button onclick="switchSection('home'); toggleMenu();" class="text-left px-4 py-2.5 text-sm text-zinc-300 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200">Home</button>
+        <button onclick="switchSection('about'); toggleMenu();" class="text-left px-4 py-2.5 text-sm text-zinc-300 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200">About</button>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 flex items-center justify-center relative z-10 w-full px-4 mt-16 overflow-hidden">
+
+        <!-- SECTION: HOME -->
+        <section id="section-home" class="view-section absolute inset-0 flex flex-col items-center justify-center transition-all duration-500 opacity-100 translate-y-0">
+            <a href="https://github.com/cleonnea" target="_blank" class="mb-6 group flex flex-col items-center home-pop-fast" style="animation-delay: 0.05s;">
+                <div class="relative w-28 h-28 md:w-36 md:h-36 rounded-full p-1 transition-all duration-500 group-hover:scale-105 group-hover:-translate-y-2">
+                    <div class="absolute inset-0 rounded-full border border-white/30 border-t-white animate-[spin_4s_linear_infinite]"></div>
+                    <img src="https://github.com/cleonnea.png" alt="Profile" class="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all duration-500 shadow-[0_0_20px_rgba(255,255,255,0.1)] group-hover:shadow-[0_0_30px_rgba(255,255,255,0.3)]">
+                </div>
+            </a>
+
+            <div class="mb-6 text-center home-pop-fast" style="animation-delay: 0.12s;">
+                <h1 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-2 drop-shadow-md hover:scale-105 transition-transform duration-300 cursor-default">
+                    Cleonnea
+                </h1>
+                <div class="flex items-center justify-center gap-3 text-zinc-400">
+                    <span class="w-6 h-[1px] bg-white/40"></span>
+                    <div class="my-1">
+                        <!-- URL SVG dipercepat: duration=1500 & pause=400 -->
+                        <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=14&duration=5000&pause=400&color=FFFFFF&center=true&vCenter=true&width=350&height=35&lines=Welcome+To+My+Portfolio;Web+Dev+%26+Security+Tester" alt="Typing SVG" />
+                    </div>
+                    <span class="w-6 h-[1px] bg-white/40"></span>
+                </div>
+            </div>
+
+            <!-- Social Links -->
+            <div class="w-full max-w-sm md:max-w-md home-pop-fast" style="animation-delay: 0.2s;">
+                <div class="rounded-2xl overflow-hidden border border-white/10 bg-white/5 backdrop-blur-xl p-4 shadow-2xl transition-all duration-300 hover:border-white/20">
+                    <div class="flex flex-wrap items-center justify-center gap-2.5">
+                        <a href="https://discord.com/cznzcc" target="_blank" class="transition-all duration-300 hover:-translate-y-1 hover:scale-105"><img src="https://img.shields.io/badge/Discord-000000?style=for-the-badge&logo=discord&logoColor=white" class="rounded-lg"></a>
+                        <a href="https://github.com/cleonnea" target="_blank" class="transition-all duration-300 hover:-translate-y-1 hover:scale-105"><img src="https://img.shields.io/badge/GitHub-000000?style=for-the-badge&logo=github&logoColor=white" class="rounded-lg"></a>
+                        <a href="https://gitlab.com" target="_blank" class="transition-all duration-300 hover:-translate-y-1 hover:scale-105"><img src="https://img.shields.io/badge/GitLab-000000?style=for-the-badge&logo=gitlab&logoColor=white" class="rounded-lg"></a>
+                        <a href="https://updrop.in" target="_blank" class="transition-all duration-300 hover:-translate-y-1 hover:scale-105"><img src="https://img.shields.io/badge/Updrop.in-000000?style=for-the-badge&logo=vercel&logoColor=white" class="rounded-lg"></a>
+                        <a href="mailto:tehpoci288@gmail.com" class="transition-all duration-300 hover:-translate-y-1 hover:scale-105"><img src="https://img.shields.io/badge/Gmail-000000?style=for-the-badge&logo=gmail&logoColor=white" class="rounded-lg"></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ABOUT -->
+        <section id="section-about" class="view-section absolute inset-0 flex flex-col items-center justify-center opacity-0 pointer-events-none translate-y-10 px-4 overflow-y-auto py-12">
+            <div class="w-full max-w-5xl flex flex-col md:flex-row items-center md:items-start justify-center gap-8 md:gap-10 py-6">
+                
+                <!-- ID Card Physics Container -->
+                <div id="lanyard-container" class="relative flex flex-col items-center shrink-0 z-20 touch-none">
+                    
+                    <!-- Strap -->
+                    <div id="lanyard-strap" class="w-8 h-20 bg-gradient-to-b from-white/40 via-white/20 to-white/10 rounded-b-md border-x border-white/30 shadow-md origin-top"></div>
+                    
+                    <!-- Clip Ring -->
+                    <div id="lanyard-clip" class="w-10 h-3 bg-zinc-300 rounded-sm border border-white/50 shadow-inner -mt-1 z-10 flex items-center justify-center origin-top">
+                        <div class="w-4 h-1 bg-zinc-800 rounded-full"></div>
+                    </div>
+                    
+                    <!-- Hole Ring -->
+                    <div class="w-6 h-2 bg-black/80 rounded-full border border-white/40 -mt-1 z-10"></div>
+                    
+                    <!-- ID Card Body -->
+                    <div id="lanyard-badge" class="relative w-64 md:w-72 h-[390px] perspective-1000 cursor-grab active:cursor-grabbing origin-top -mt-1">
+                        
+                        <!-- Wrapper 3D Flip -->
+                        <div id="card-flipper" class="relative w-full h-full transform-style-3d transition-transform duration-700 ease-out">
+                            
+                            <!-- FRONT SIDE -->
+                            <div class="absolute inset-0 backface-hidden rounded-2xl bg-zinc-900/95 border border-white/30 backdrop-blur-2xl p-5 shadow-2xl flex flex-col items-center text-center justify-between">
+                                <div class="w-full flex items-center justify-between border-b border-white/20 pb-2">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                        <span class="text-[11px] font-black tracking-widest text-emerald-400 uppercase">DEV / SEC PASS</span>
+                                    </div>
+                                    <span class="text-[11px] text-zinc-300 font-bold tracking-wider">#0817-CLE</span>
+                                </div>
+
+                                <!-- Photo Profile -->
+                                <div id="id-photo-shortcut" 
+                                     onclick="event.stopPropagation(); window.open('https://github.com/cleonnea', '_blank')" 
+                                     title="Open GitHub Profile"
+                                     class="relative w-28 h-28 my-1 rounded-full p-1 border-2 border-white/40 bg-black/50 shadow-[0_0_20px_rgba(255,255,255,0.2)] cursor-pointer group/photo hover:scale-105 hover:border-white transition-all duration-300">
+                                    <div class="w-full h-full rounded-full overflow-hidden relative">
+                                        <img src="https://github.com/cleonnea.png" alt="ID Face Photo" class="w-full h-full object-cover">
+                                        <div class="absolute inset-0 bg-black/70 opacity-0 group-hover/photo:opacity-100 flex flex-col items-center justify-center transition-opacity duration-300 text-[10px] text-white font-extrabold">
+                                            <svg class="w-6 h-6 mb-0.5 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                                            GitHub
+                                        </div>
+                                    </div>
+                                    <div class="absolute bottom-1 right-1 w-3.5 h-3.5 bg-emerald-400 border-2 border-zinc-900 rounded-full z-10"></div>
+                                </div>
+
+                                <div>
+                                    <h3 class="text-lg font-black text-white tracking-wide">Cleonnea</h3>
+                                    <p class="text-xs text-zinc-300 font-extrabold tracking-wider uppercase mb-1">Fullstack & Security</p>
+                                    <span class="inline-block px-3 py-0.5 bg-white/15 border border-white/20 rounded-full text-[11px] text-white font-bold">
+                                        Web Dev & Cybersecurity Tester
+                                    </span>
+                                </div>
+
+                                <div class="text-[10px] font-bold text-zinc-300 bg-white/10 border border-white/15 px-2.5 py-1 rounded-md">
+                                    Click photo: GitHub | Drag/Click card
+                                </div>
+
+                                <div class="w-full pt-2 border-t border-white/20 flex flex-col items-center gap-1">
+                                    <div class="flex items-center justify-center gap-0.5 opacity-80">
+                                        <span class="w-1 h-4 bg-white"></span>
+                                        <span class="w-0.5 h-4 bg-white"></span>
+                                        <span class="w-2 h-4 bg-white"></span>
+                                        <span class="w-1 h-4 bg-white"></span>
+                                        <span class="w-0.5 h-4 bg-white"></span>
+                                        <span class="w-1.5 h-4 bg-white"></span>
+                                        <span class="w-2 h-4 bg-white"></span>
+                                    </div>
+                                    <span class="text-[9px] text-zinc-400 font-black tracking-widest uppercase">AUTHORIZATION LEVEL 01</span>
+                                </div>
+                            </div>
+
+                            <!-- BACK SIDE -->
+                            <div class="absolute inset-0 backface-hidden rounded-2xl bg-zinc-950/95 border border-white/30 backdrop-blur-2xl p-5 shadow-2xl flex flex-col items-center text-center justify-between [transform:rotateY(180deg)]">
+                                <div class="w-full border-b border-white/20 pb-2 flex justify-between items-center text-[10px] font-bold text-zinc-300">
+                                    <span>SECURITY CREDENTIALS</span>
+                                    <span class="text-emerald-400 font-extrabold">VERIFIED</span>
+                                </div>
+
+                                <div class="w-full my-auto space-y-2 text-left px-1">
+                                    <div class="pb-1.5 border-b border-white/15">
+                                        <span class="block text-[9px] text-zinc-400 font-black uppercase">Languages</span>
+                                        <span class="text-[11px] text-white font-bold">Python, JS, Java, C++, PHP, Bash</span>
+                                    </div>
+                                    <div class="pb-1.5 border-b border-white/15">
+                                        <span class="block text-[9px] text-zinc-400 font-black uppercase">Security & Audit</span>
+                                        <span class="text-[11px] text-white font-bold">Burp Suite, Vulnerability Testing</span>
+                                    </div>
+                                    <div class="pb-1.5 border-b border-white/15">
+                                        <span class="block text-[9px] text-zinc-400 font-black uppercase">DevOps & Cloud</span>
+                                        <span class="text-[11px] text-white font-bold">Linux, Docker, Azure, Git</span>
+                                    </div>
+                                    <div>
+                                        <span class="block text-[9px] text-zinc-400 font-black uppercase">System ID</span>
+                                        <span class="text-[11px] font-bold text-zinc-200">CLE-2026-DEV01</span>
+                                    </div>
+                                </div>
+
+                                <div class="text-[10px] font-bold text-zinc-300 bg-white/10 border border-white/15 px-2.5 py-1 rounded-md">
+                                    Click to flip back
+                                </div>
+
+                                <div class="w-full pt-2 border-t border-white/15 text-[9px] font-bold text-zinc-400">
+                                    PROPERTY OF CLEONNEA DEV LABS
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail Text About -->
+                <div class="about-content-text w-full flex-1 z-10 py-2">
+                    
+                    <div class="flex items-center gap-3 mb-4 border-b border-white/20 pb-3">
+                        <span class="w-3.5 h-3.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <h2 class="text-2xl md:text-3xl font-black text-white tracking-wide">About Me</h2>
+                    </div>
+
+                    <div class="space-y-4 text-zinc-100 text-sm md:text-base font-semibold leading-relaxed">
+                        <p class="text-white">
+                            Hello! I'm <strong class="text-white font-black underline underline-offset-4 decoration-white/40">Cleonnea</strong>. I am a <strong class="text-white font-bold bg-white/10 px-1.5 py-0.5 rounded">Web Developer</strong> and <strong class="text-white font-bold bg-white/10 px-1.5 py-0.5 rounded">Website Cybersecurity Tester</strong> focused on building modern, efficient, and secure web & mobile applications.
+                        </p>
+
+                        <p class="text-zinc-200 text-xs md:text-sm font-semibold">
+                            Driven by a strong passion for <em class="text-white font-bold not-italic">software engineering</em>, hardware-software integration, and cybersecurity assessment, I routinely manage full-stack workflows—from UI design and backend systems to infrastructure and security audits.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-white/20">
+                        <span class="text-xs font-black uppercase tracking-widest text-zinc-300 block mb-3">Tech Stack & Tools</span>
+                        
+                        <div class="space-y-3.5 text-xs">
+                            <!-- Languages -->
+                            <div>
+                                <span class="text-[11px] font-black text-zinc-300 uppercase tracking-wider block mb-1.5">Languages</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">Python</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">JavaScript</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">Java</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">C++</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">PHP</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">Bash</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">HTML5</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">CSS3</span>
+                                </div>
+                            </div>
+
+                            <!-- Web, Mobile & Frameworks -->
+                            <div>
+                                <span class="text-[11px] font-black text-zinc-300 uppercase tracking-wider block mb-1.5">Frameworks & Platforms</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">Tailwind CSS</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">Flutter</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">Electron</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">Django</span>
+                                </div>
+                            </div>
+
+                            <!-- Databases -->
+                            <div>
+                                <span class="text-[11px] font-black text-zinc-300 uppercase tracking-wider block mb-1.5">Databases</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">MySQL</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">PostgreSQL</span>
+                                </div>
+                            </div>
+
+                            <!-- Security & Infrastructure -->
+                            <div>
+                                <span class="text-[11px] font-black text-zinc-300 uppercase tracking-wider block mb-1.5">Security, Cloud & Tools</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="tech-badge px-3 py-1 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 rounded-md font-extrabold">Burp Suite</span>
+                                    <span class="tech-badge px-3 py-1 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 rounded-md font-extrabold">Web Sec Testing</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">Linux</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">Docker</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">Azure</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">GitHub / GitLab</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">VS Code</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">Android Studio</span>
+                                    <span class="tech-badge px-3 py-1 bg-white/10 border border-white/20 rounded-md text-white font-bold">ESP32 & Hardware</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="fixed bottom-0 w-full p-4 z-30 flex items-center justify-between pointer-events-none border-t border-white/10 bg-black/30 backdrop-blur-md">
+        <div class="flex items-center gap-4 pointer-events-auto hover:-translate-y-1 transition-transform duration-300">
+            <img src="https://raw.githubusercontent.com/andrew-velox/andrew-velox.github.io/main/public/projects_img/pixel-cat.gif" class="w-10 h-10 grayscale hover:grayscale-0 transition-all duration-300" alt="Pixel Cat">
+        </div>
+        <div class="pointer-events-auto bg-white/5 border border-white/10 rounded-lg px-4 py-2 flex gap-4 items-center text-zinc-400 hover:bg-white/10 transition-colors">
+            <div id="clock" class="text-xs font-bold text-white">00:00</div>
+        </div>
+    </footer>
+
+    <!-- Script Navigation & Physics Engine -->
+    <script>
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        function toggleMenu() {
+            menuBtn.classList.toggle('hamburger-active');
+            if(mobileMenu.classList.contains('opacity-0')) {
+                mobileMenu.classList.remove('opacity-0', 'pointer-events-none', 'scale-95', '-translate-y-2');
+                mobileMenu.classList.add('opacity-100', 'scale-100', 'translate-y-0');
+            } else {
+                mobileMenu.classList.add('opacity-0', 'pointer-events-none', 'scale-95', '-translate-y-2');
+                mobileMenu.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+            }
+        }
+        menuBtn.addEventListener('click', toggleMenu);
+
+        function switchSection(targetId) {
+            const sections = document.querySelectorAll('.view-section');
+            const mainContainer = document.querySelector('main');
+            
+            sections.forEach(sec => {
+                sec.classList.add('opacity-0', 'pointer-events-none', 'translate-y-10');
+                sec.classList.remove('opacity-100', 'translate-y-0');
+            });
+
+            // Reset status kelas animasi tentang
+            mainContainer.classList.remove('about-active');
+
+            const activeSec = document.getElementById(`section-${targetId}`);
+            if (activeSec) {
+                setTimeout(() => {
+                    activeSec.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10');
+                    activeSec.classList.add('opacity-100', 'translate-y-0');
+
+                    // Jika yang dibuka seksi About, picu animasi masuk & staggered tag animation
+                    if (targetId === 'about') {
+                        mainContainer.classList.add('about-active');
+                        
+                        // Berikan delay pop animasi bertahap (stagger) pada tag tech stack
+                        const badges = activeSec.querySelectorAll('.tech-badge');
+                        badges.forEach((badge, index) => {
+                            badge.style.animationDelay = `${0.35 + (index * 0.03)}s`;
+                        });
+                    }
+                }, 150);
+            }
+        }
+
+        // Realtime Physics Simulator
+        const badge = document.getElementById('lanyard-badge');
+        const flipper = document.getElementById('card-flipper');
+        const strap = document.getElementById('lanyard-strap');
+        const clip = document.getElementById('lanyard-clip');
+
+        let x = 0, y = 0;
+        let vx = 0, vy = 0;
+        let angle = 0, angularVel = 0;
+        
+        let isDragging = false;
+        let dragStartX = 0, dragStartY = 0;
+        let initialX = 0, initialY = 0;
+        let isDragMoved = false;
+
+        const springK = 0.08;
+        const damping = 0.88;
+
+        function handleStart(e) {
+            isDragging = true;
+            isDragMoved = false;
+            const pointer = e.touches ? e.touches[0] : e;
+            dragStartX = pointer.clientX;
+            dragStartY = pointer.clientY;
+            initialX = x;
+            initialY = y;
+            vx = 0; vy = 0; angularVel = 0;
+        }
+
+        function handleMove(e) {
+            if (!isDragging) return;
+            const pointer = e.touches ? e.touches[0] : e;
+            const deltaX = pointer.clientX - dragStartX;
+            const deltaY = pointer.clientY - dragStartY;
+
+            if (Math.hypot(deltaX, deltaY) > 6) {
+                isDragMoved = true;
+            }
+
+            x = Math.max(-160, Math.min(160, initialX + deltaX));
+            y = Math.max(-40, Math.min(180, initialY + deltaY));
+        }
+
+        function handleEnd(e) {
+            if (!isDragging) return;
+            isDragging = false;
+
+            if (e && e.target && e.target.closest('#id-photo-shortcut')) {
+                return;
+            }
+
+            if (!isDragMoved) {
+                flipper.classList.toggle('card-flipped');
+            }
+        }
+
+        function updatePhysics() {
+            if (!isDragging) {
+                const ax = -x * springK;
+                const ay = -y * springK;
+
+                vx = (vx + ax) * damping;
+                vy = (vy + ay) * damping;
+
+                x += vx;
+                y += vy;
+
+                const torque = -x * 0.15 - angle * 0.12;
+                angularVel = (angularVel + torque) * damping;
+                angle += angularVel;
+            } else {
+                angle = x * 0.2;
+            }
+
+            badge.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle}deg)`;
+            
+            const stretch = 1 + (y > 0 ? y * 0.003 : y * 0.001);
+            strap.style.transform = `scaleY(${Math.max(0.3, stretch)}) rotate(${angle * 0.3}deg)`;
+            clip.style.transform = `translate3d(${x * 0.2}px, ${y * 0.15}px, 0) rotate(${angle * 0.5}deg)`;
+
+            requestAnimationFrame(updatePhysics);
+        }
+
+        badge.addEventListener('mousedown', handleStart);
+        window.addEventListener('mousemove', handleMove);
+        window.addEventListener('mouseup', handleEnd);
+
+        badge.addEventListener('touchstart', handleStart, { passive: true });
+        window.addEventListener('touchmove', handleMove, { passive: false });
+        window.addEventListener('touchend', handleEnd);
+
+        requestAnimationFrame(updatePhysics);
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>
